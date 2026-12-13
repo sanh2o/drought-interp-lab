@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2012 vs. 2026 Spatial Drought Interpolation Across CONUS (1926–2025) — Research Monograph</title>
+  <meta name="description" content="Machine-synced empirical monograph comparing 13 spatial interpolation methods across 7 drought indices over 100 years of NOAA USHCN stations and USCRN soil-moisture sensors.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-block">
+        <div class="brand-kicker">DROUGHTINTERPLAB · MACHINE-SYNCED RESEARCH MONOGRAPH</div>
+        <h1>2012 TAMU Thesis Revisited: 13-Method CONUS Drought Interpolation</h1>
+        <p class="brand-sub">Every number, table, and figure below is hydrated programmatically from <strong>data/paper_tables.json</strong> and <strong>05_build_paper.py</strong> with zero hand-typed metrics.</p>
+      </div>
+      <div class="masthead-stats">
+        <div class="stat-pill"><span class="stat-label">USHCN Stations</span><span class="stat-val" id="pm-ushcn">—</span></div>
+        <div class="stat-pill"><span class="stat-label">NWS COOP</span><span class="stat-val" id="pm-coop">—</span></div>
+        <div class="stat-pill"><span class="stat-label">USCRN Sensors</span><span class="stat-val" id="pm-uscrn">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Methods × Indices</span><span class="stat-val">13 × 7</span></div>
+        <div class="stat-pill"><span class="stat-label">Conformal PICP@90</span><span class="stat-val" id="pm-picp">—</span></div>
+      </div>
+    </div>
+    <nav class="chapter-nav" aria-label="DroughtInterpLab Views">
+      <div class="nav-links">
+        <a class="nav-tab" href="./"><span class="tab-num">01</span>CONUS Observatory</a>
+        <a class="nav-tab" href="lab.html"><span class="tab-num">02</span>Station Inspector &amp; Portfolio</a>
+        <a class="nav-tab active" href="paper.html"><span class="tab-num">03</span>Research Monograph</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn small" id="btn-download-pdf" href="paper/drought_interpolation_2026.pdf" download>Download PDF</a>
+        <button class="btn small ghost-light no-print" onclick="window.print()">Print Page</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="paper-wrap">
+    <aside class="toc-rail no-print" aria-label="Monograph Contents">
+      <div class="toc-title">Monograph Contents</div>
+      <ol class="toc-list">
+        <li><a href="#abstract">Abstract &amp; Headline KPIs</a></li>
+        <li><a href="#sec-intro">1. Revisiting the 2012 Thesis</a></li>
+        <li><a href="#sec-data">2. USHCN &amp; USCRN Data Provenance</a></li>
+        <li><a href="#sec-methods">3. 13 Methods &amp; Anti-Leakage CV</a></li>
+        <li><a href="#sec-leaderboard">4. Benchmark Leaderboard</a></li>
+        <li><a href="#sec-terrain">5. Terrain, Relief &amp; Extreme Tails</a></li>
+        <li><a href="#sec-ablations">6. Thinning, C2I/I2C &amp; Soil Moisture</a></li>
+        <li><a href="#sec-conformal">7. Conformal UQ &amp; Honest Surprises</a></li>
+      </ol>
+      <a class="btn small" style="width:100%;margin-bottom:8px;" href="paper/drought_interpolation_2026.pdf" download>Download Full PDF ↓</a>
+      <a class="btn secondary small" style="width:100%;margin-bottom:8px;" href="./">Explore CONUS Atlas →</a>
+      <a class="btn secondary small" style="width:100%;" href="lab.html">Inspect Stations →</a>
+    </aside>
+
+    <article class="paper-article" id="paper-root">
+      <div id="paper-alert" class="alert-banner" role="alert" hidden></div>
+
+      <span class="paper-kicker">DroughtInterpLab Technical Monograph · 1926–2025 CONUS Benchmark</span>
+      <h1>From IDW and Ordinary Kriging to Terrain-Aware Hybrids and Spatial Conformal Intervals: Revisiting Spatial Drought Interpolation Across CONUS (1926–2025)</h1>
+      <p class="paper-subtitle">
+        A rigorous, anti-leakage empirical audit of 13 spatial interpolation methods across 7 standardized drought indices (SPI-3/12, SPEI-3/12, EDDI-3, scPDSI, SSMI-3), evaluated across three independent CONUS networks (NOAA USHCN v2.5, ~500 Non-USHCN NWS COOP stations, and USCRN physical soil moisture sensors) under Random 5-Fold CV, Spatial-Block 5-Fold CV, and cross-network transfer.
+      </p>
+
+      <div class="paper-meta-row">
+        <span><b>Primary Network:</b> NOAA USHCN v2.5 (1926–2025)</span>
+        <span><b>Raw Dual-Network:</b> Non-USHCN NWS COOP (~500)</span>
+        <span><b>Independent Holdout:</b> NOAA USCRN (2005–2026)</span>
+        <span><b>Benchmark Sweep:</b> <span id="paper-n-months">36</span> Months · 6 Drought Regimes</span>
+        <span><b>Generated:</b> <span id="paper-gen-ts">—</span></span>
+      </div>
+
+      <section class="abstract-box" id="abstract">
+        <h2>Abstract</h2>
+        <p id="paper-abstract-text">Loading machine-synced abstract from <code>data/paper_tables.json</code>…</p>
+      </section>
+
+      <section class="kpi-strip" style="margin-bottom:24px;">
+        <div class="kpi-box accent-teal"><div class="kpi-label">Best Block-CV Method</div><div class="kpi-value" id="pk-best">—</div><div class="kpi-note" id="pk-best-sub">—</div></div>
+        <div class="kpi-box accent-indigo"><div class="kpi-label">IDW → 2026 Skill Gain</div><div class="kpi-value" id="pk-gain">—</div><div class="kpi-note" id="pk-gain-sub">—</div></div>
+        <div class="kpi-box accent-ochre"><div class="kpi-label">Conformal PICP@90%</div><div class="kpi-value" id="pk-picp">—</div><div class="kpi-note" id="pk-picp-sub">—</div></div>
+        <div class="kpi-box accent-terracotta"><div class="kpi-label">C2I D2+ Attenuation</div><div class="kpi-value" id="pk-c2i">—</div><div class="kpi-note" id="pk-c2i-sub">—</div></div>
+      </section>
+
+      <section class="paper-section" id="sec-intro">
+        <h2>1. Revisiting the 2012 TAMU Thesis</h2>
+        <p>
+          Classical spatial drought monitoring workflows—including 2012-era Texas A&amp;M geostatistical studies—relied heavily on Inverse Distance Weighting (IDW), Thin-Plate Splines (TPS), and isotropic Ordinary Kriging (OK) applied to monthly precipitation or standardized index series. While isotropic geostatistics performs well in dense, flat agricultural plains, its assumptions break down across steep orographic barriers, coastal moisture gradients, sparse monitoring networks, and non-stationary warming trends.
+        </p>
+        <p>
+          We revisit this benchmark with 2026 spatial machine learning, terrain-residual kriging, multi-resolution DeepKriging, out-of-fold adaptive meta-learning, and finite-sample spatial conformal prediction—under strict anti-leakage controls where every neighbor-lag feature, variogram, and meta-weight is fit inside training folds.
+        </p>
+      </section>
+
+      <section class="paper-section" id="sec-data">
+        <h2>2. Data Provenance &amp; Physical Indices</h2>
+        <div class="data-table-wrap" style="max-height:none;">
+          <table class="atlas-table" id="tbl-provenance">
+            <thead>
+              <tr><th>Dataset / Layer</th><th>Scope &amp; Resolution</th><th>Time Span</th><th>Notes &amp; Quality Filter</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="figure-frame">
+          <img src="figures/fig1_network_improvement.png" alt="Figure 1: CONUS Station Network and 2012 vs 2026 Spatial Error Improvement" loading="lazy">
+          <div class="figure-caption" id="fig1-cap"><strong>Figure 1.</strong> CONUS USHCN &amp; USCRN station networks and spatial RMSE improvement (2026 Adaptive / Hybrid vs. 2012 IDW / OK).</div>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-methods">
+        <h2>3. Thirteen Methods &amp; Anti-Leakage Protocol</h2>
+        <div class="eq-box">
+          Tier 1 (2012): IDW (p=2, k=12) · IDW-Adapt (CV p,k) · TPS (RBF thin-plate) · Ordinary Kriging (Spherical/Matérn Cholesky)<br>
+          Tier 2 (Terrain &amp; GP): RK-Elev (Ridge terrain trend + OK) · PRISM-Local (elev-facet weighted linear) · GP-ARD (Matérn-3/2 + White)<br>
+          Tier 3 (Spatial ML): RF-Spatial · LGBM-Spatial · XGB-Spatial · LGBM-RK (hybrid trend + OK) · DeepKriging (Wendland 3-scale MLP)<br>
+          Tier 4 (2026 Adaptive + UQ): Adaptive-Meta (inner-OOF convex stack) + Locally-Weighted Spatial Conformal 90% Intervals
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-leaderboard">
+        <h2>4. 13-Method Benchmark Leaderboard</h2>
+        <p id="paper-leaderboard-intro">Aggregate metrics averaged across stratified CONUS months and 7 drought indices under Random 5-Fold CV and Spatial-Block 5-Fold CV.</p>
+        <div class="data-table-wrap" style="max-height:none;">
+          <table class="atlas-table" id="tbl-leaderboard">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Tier</th>
+                <th>Rand RMSE</th>
+                <th>Block RMSE</th>
+                <th>Block MAE</th>
+                <th>Block R²</th>
+                <th>Skill vs IDW</th>
+                <th>Skill vs OK</th>
+                <th>D2+ CSI</th>
+                <th>Runtime (ms)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="figure-frame">
+          <img src="figures/fig2_leaderboard_indices.png" alt="Figure 2: 13-Method Leaderboard across 7 Drought Indices" loading="lazy">
+          <div class="figure-caption" id="fig2-cap"><strong>Figure 2.</strong> 13-method comparison across all 7 drought indices under Random CV, Spatial-Block CV, and USCRN cross-network transfer.</div>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-terrain">
+        <h2>5. Where 2026 Actually Wins: Region, Relief &amp; Extreme Tails</h2>
+        <div class="data-table-wrap" style="max-height:none;">
+          <table class="atlas-table" id="tbl-regions">
+            <thead>
+              <tr>
+                <th>Physiographic Region</th>
+                <th>Stations</th>
+                <th>IDW Block RMSE</th>
+                <th>OK Block RMSE</th>
+                <th>Best 2026 Method</th>
+                <th>Best Block RMSE</th>
+                <th>Gain vs OK (%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="figure-frame">
+          <img src="figures/fig3_region_relief_season.png" alt="Figure 3: Physiographic Region x Relief x Season Heatmap" loading="lazy">
+          <div class="figure-caption" id="fig3-cap"><strong>Figure 3.</strong> Spatial-Block skill breakdown by physiographic region, 150 km topographic relief band (&lt;100 m, 100–400 m, &gt;400 m), and meteorological season.</div>
+        </div>
+
+        <div class="figure-frame">
+          <img src="figures/fig4_extremes_c2i_i2c.png" alt="Figure 4: Extreme Drought Tail Skill and C2I vs I2C Attenuation" loading="lazy">
+          <div class="figure-caption" id="fig4-cap"><strong>Figure 4.</strong> Extreme drought (D2+) CSI, tail-attenuation bias, and Climate-to-Index (C2I) vs. Index-to-Climate (I2C) Jensen inequality attenuation.</div>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-ablations">
+        <h2>6. Station Thinning, Non-Stationarity &amp; USCRN Soil Moisture</h2>
+        <div class="data-table-wrap" style="max-height:none;margin-bottom:16px;">
+          <table class="atlas-table" id="tbl-thinning">
+            <thead>
+              <tr>
+                <th>Density Fraction</th>
+                <th>Approx Spacing (km)</th>
+                <th>IDW RMSE</th>
+                <th>OK RMSE</th>
+                <th>LGBM-RK RMSE</th>
+                <th>Adaptive-Meta RMSE</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="figure-frame">
+          <img src="figures/fig5_thinning_nonstationarity.png" alt="Figure 5: Station Density Degradation and Non-Stationarity Drift" loading="lazy">
+          <div class="figure-caption" id="fig5-cap"><strong>Figure 5.</strong> Station-density thinning curves (100% → 10%) with India (MahaRain, IMD 0.25°) and Canada (BC hydrometric) markers alongside 30/50/100-year baseline drift.</div>
+        </div>
+
+        <div class="figure-frame">
+          <img src="figures/fig6_conformal_uscrn.png" alt="Figure 6: Conformal UQ Calibration and USCRN Soil Moisture Validation" loading="lazy">
+          <div class="figure-caption" id="fig6-cap"><strong>Figure 6.</strong> Spatial Conformal 90% prediction interval coverage (PICP vs. MPIW) and cross-network validation against USCRN 5 cm / 20 cm / 50 cm soil moisture anomalies.</div>
+        </div>
+      </section>
+
+      <section class="paper-section" id="sec-conformal">
+        <h2>7. Conformal Uncertainty &amp; Honest Surprises</h2>
+        <div class="data-table-wrap" style="max-height:none;margin-bottom:18px;">
+          <table class="atlas-table" id="tbl-conformal">
+            <thead>
+              <tr>
+                <th>Uncertainty Method</th>
+                <th>Random PICP@90%</th>
+                <th>Random MPIW</th>
+                <th>Spatial-Block PICP@90%</th>
+                <th>Spatial-Block MPIW</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h3>Auto-Extracted Empirical Surprises</h3>
+        <div class="surprise-grid" id="paper-surprises"></div>
+      </section>
+    </article>
+  </div>
+
+  <footer class="atlas-footer">
+    <span>DroughtInterpLab · Machine-Synced Research Monograph</span>
+    <span class="mono" id="paper-footer-status">Loading paper_tables.json…</span>
+  </footer>
+
+  <script src="paper.js"></script>
+</body>
+</html>

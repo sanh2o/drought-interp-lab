@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drought Interpolation Observatory · 2012 TAMU Thesis Revisited</title>
+  <meta name="description" content="100-year CONUS USHCN + USCRN empirical benchmark of 13 spatial interpolation methods across 7 drought indices, conformal uncertainty, and terrain/density regimes.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-block">
+        <div class="brand-kicker">DROUGHT INTERPOLATION OBSERVATORY · 2012 TAMU THESIS REVISITED · NOAA USHCN + USCRN</div>
+        <h1>Drought Interpolation Observatory</h1>
+        <p class="brand-sub">Testing <strong>13 spatial interpolation methods</strong> across <strong>7 drought indices</strong> over a century of USHCN stations (1926–2025), ~500 independent non-USHCN NWS COOP stations, and USCRN soil-moisture sensors.</p>
+      </div>
+      <div class="masthead-stats" id="masthead-stats">
+        <div class="stat-pill"><span class="stat-label">USHCN Stations</span><span class="stat-val" id="mh-ushcn">—</span></div>
+        <div class="stat-pill"><span class="stat-label">NWS COOP</span><span class="stat-val" id="mh-coop">—</span></div>
+        <div class="stat-pill"><span class="stat-label">USCRN Holdout</span><span class="stat-val" id="mh-uscrn">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Best Block Skill</span><span class="stat-val" id="mh-best-skill">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Conformal PICP@90</span><span class="stat-val" id="mh-picp">—</span></div>
+      </div>
+    </div>
+    <nav class="chapter-nav" aria-label="DroughtInterpLab Views">
+      <div class="nav-links">
+        <a class="nav-tab active" href="./"><span class="tab-num">01</span>CONUS Observatory</a>
+        <a class="nav-tab" href="lab.html"><span class="tab-num">02</span>Station Inspector &amp; Portfolio</a>
+        <a class="nav-tab" href="paper.html"><span class="tab-num">03</span>Research Monograph</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn small ghost-light" href="lab.html">Inspect Stations →</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="atlas-main">
+    <div id="global-alert" class="alert-banner" role="alert" hidden></div>
+
+    <!-- EDITORIAL THESIS HEADER -->
+    <section class="story-lead">
+      <div>
+        <div class="story-kicker">Chapter 01 · 2012 TAMU Thesis Revisited (1926–2025 Empirical Audit)</div>
+        <h2>Terrain, density, and honest spatial holdouts decide when 2026 ML beats 2012 Kriging.</h2>
+        <p>
+          In 2012, spatial drought mapping leaned on Inverse Distance Weighting (IDW), Thin-Plate Splines, and Ordinary Kriging (OK). Fourteen years later, we benchmark 4 classic baselines against terrain-aware Kriging, PRISM elevation-facet regression, ARD Gaussian Processes, Gradient Boosted spatial-lag hybrids, DeepKriging, and an out-of-fold Adaptive Meta-Learner—evaluated strictly without leakage under both Random and Spatial-Block 5-Fold CV.
+        </p>
+      </div>
+      <aside class="story-callout">
+        <strong>Anti-Leakage &amp; Radical Honesty Rule</strong>
+        Every neighbor lag, variogram, and meta-learner weight is fit strictly inside training folds (LOO-safe). Where classic Kriging matches or beats ML—or where C2I gridding attenuates extreme D2+ drought tails—we report the numbers verbatim.
+      </aside>
+    </section>
+
+    <!-- 4 LIVE KPI CARDS -->
+    <section class="kpi-strip">
+      <div class="kpi-box accent-teal">
+        <div class="kpi-label">Top Method (Spatial-Block CV)</div>
+        <div class="kpi-value" id="kpi-top-method">—</div>
+        <div class="kpi-note" id="kpi-top-note">Loading benchmark summary…</div>
+      </div>
+      <div class="kpi-box accent-indigo">
+        <div class="kpi-label">2012 IDW → 2026 Adaptive</div>
+        <div class="kpi-value" id="kpi-leap-val">—</div>
+        <div class="kpi-note" id="kpi-leap-note">RMSE reduction across stratified CONUS months</div>
+      </div>
+      <div class="kpi-box accent-ochre">
+        <div class="kpi-label">90% Conformal Calibration</div>
+        <div class="kpi-value" id="kpi-picp-val">—</div>
+        <div class="kpi-note" id="kpi-picp-note">Locally-weighted spatial conformal coverage</div>
+      </div>
+      <div class="kpi-box accent-terracotta">
+        <div class="kpi-label">C2I Tail Attenuation Bias</div>
+        <div class="kpi-value" id="kpi-c2i-val">—</div>
+        <div class="kpi-note" id="kpi-c2i-note">D2+ dry-tail compression vs Index-first (I2C)</div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CONUS ALBERS MAP + STATION INSPECTOR DRAWER -->
+    <section class="grid-map-dossier">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>CONUS Albers Station Residuals &amp; Skill Map</h3>
+            <p class="card-sub" id="map-subtitle">Hover any station for observed vs. predicted values; click to inspect or jump to Station Lab.</p>
+          </div>
+          <span class="viz-tag" id="map-tag">4 CANONICAL SNAPSHOTS</span>
+        </div>
+
+        <div class="controls-panel">
+          <div class="ctrl-group">
+            <label for="sel-snapshot">Drought Snapshot</label>
+            <select id="sel-snapshot"></select>
+          </div>
+          <div class="ctrl-group">
+            <label for="sel-index">Drought Index</label>
+            <select id="sel-index"></select>
+          </div>
+          <div class="ctrl-group">
+            <label for="sel-method">Focal Method</label>
+            <select id="sel-method"></select>
+          </div>
+          <div class="ctrl-group">
+            <label for="sel-map-mode">Map Metric</label>
+            <select id="sel-map-mode">
+              <option value="improvement_idw">Improvement vs IDW (|err_idw| − |err|)</option>
+              <option value="improvement_ok">Improvement vs OK (|err_ok| − |err|)</option>
+              <option value="residual">Signed Residual (Pred − Obs)</option>
+              <option value="observed">Observed Drought Index</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="map-stage" id="conus-map-wrap">
+          <svg id="conus-map-svg" viewBox="0 0 920 560" aria-label="CONUS Albers Station Residual Map"></svg>
+          <div class="map-legend-bar">
+            <div class="legend-gradient">
+              <span class="mono" id="legend-min">—</span>
+              <div class="legend-ramp" id="legend-ramp"></div>
+              <span class="mono" id="legend-max">—</span>
+            </div>
+            <span class="mono" id="legend-unit">Metric: —</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATION QUICK DOSSIER -->
+      <aside class="card dossier-card" id="station-dossier">
+        <div class="dossier-title-row">
+          <div>
+            <h3 id="dos-name">Select a station</h3>
+            <div class="dossier-sub" id="dos-sub">Click any CONUS station dot on the map</div>
+          </div>
+          <span class="pill pill-teal" id="dos-region">—</span>
+        </div>
+
+        <div class="dossier-metrics">
+          <div class="mini-stat"><div class="ms-l">Observed</div><div class="ms-v" id="dos-obs">—</div><div class="ms-s" id="dos-obs-sub">—</div></div>
+          <div class="mini-stat"><div class="ms-l">Focal Pred</div><div class="ms-v" id="dos-pred">—</div><div class="ms-s" id="dos-err-sub">—</div></div>
+          <div class="mini-stat"><div class="ms-l">90% Conformal CI</div><div class="ms-v" id="dos-ci">—</div><div class="ms-s" id="dos-ci-sub">—</div></div>
+          <div class="mini-stat"><div class="ms-l">Elevation / Relief</div><div class="ms-v" id="dos-elev">—</div><div class="ms-s" id="dos-coast">—</div></div>
+        </div>
+
+        <div class="dossier-section">
+          <div class="dossier-section-title">
+            <span>Method Comparison (Current Station)</span>
+            <span class="mono" id="dos-snap-label">—</span>
+          </div>
+          <div class="viz-box" id="dos-methods-viz"></div>
+        </div>
+
+        <div class="dossier-section">
+          <div class="dossier-section-title">
+            <span>Adaptive Meta-Learner Local Weights</span>
+            <span class="mono">Convex Mix</span>
+          </div>
+          <div class="stacked-bar" id="dos-weights-bar"></div>
+          <div class="stacked-legend" id="dos-weights-legend"></div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn small" id="dos-lab-link" href="lab.html">Open Full Station Lab →</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ROW 2: 2012 -> 2026 SLOPEGRAPH & PHYSIOGRAPHIC x RELIEF MATRIX -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>The 2012 → 2026 Leap (Random vs. Spatial-Block CV)</h3>
+            <p class="card-sub">Slopegraph showing how 13 methods shift when moving from optimistic Random holdouts to true Spatial-Block extrapolation.</p>
+          </div>
+          <span class="viz-tag">13 METHODS · SLOPEGRAPH</span>
+        </div>
+        <div class="controls-panel" style="padding:8px 12px;">
+          <div class="ctrl-group">
+            <label for="slope-index">Index Filter</label>
+            <select id="slope-index"></select>
+          </div>
+        </div>
+        <div class="viz-box" id="slopegraph-viz"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Physiographic × Topographic Relief Error Matrix</h3>
+            <p class="card-sub">Spatial-Block RMSE skill (% vs. IDW or raw RMSE) across 7 CONUS regions and 3 terrain relief bands.</p>
+          </div>
+          <span class="viz-tag">REGION × RELIEF</span>
+        </div>
+        <div class="controls-panel" style="padding:8px 12px;">
+          <div class="ctrl-group">
+            <label for="matrix-method">Method</label>
+            <select id="matrix-method"></select>
+          </div>
+          <div class="ctrl-group">
+            <label for="matrix-metric">Cell Value</label>
+            <select id="matrix-metric">
+              <option value="skill_vs_idw">Skill vs IDW (%)</option>
+              <option value="skill_vs_ok">Skill vs OK (%)</option>
+              <option value="rmse">RMSE (z-units)</option>
+            </select>
+          </div>
+        </div>
+        <div class="viz-box" id="matrix-viz"></div>
+      </div>
+    </section>
+
+    <!-- ROW 3: STATION DENSITY THINNING & C2I vs I2C + USCRN SOIL MOISTURE -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Station-Density Thinning (100% → 10%) &amp; Portfolio Markers</h3>
+            <p class="card-sub">How interpolation RMSE degrades as gauge networks thin, annotated with India &amp; Canada operational network densities.</p>
+          </div>
+          <span class="viz-tag">ABLATION A · THINNING</span>
+        </div>
+        <div class="viz-box" id="thinning-viz"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>C2I vs. I2C Tail Attenuation &amp; USCRN Soil Moisture</h3>
+            <p class="card-sub">Left: Jensen inequality extreme-tail compression (C2I vs I2C). Right: Correlation of interpolated indices against physical USCRN 5–50 cm soil moisture anomalies.</p>
+          </div>
+          <span class="viz-tag">ABLATIONS C &amp; D</span>
+        </div>
+        <div class="grid-2" style="gap:12px;margin-bottom:0;">
+          <div class="viz-box" id="c2i-viz"></div>
+          <div class="viz-box" id="uscrn-viz"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 4: 3-NETWORK COOP TRANSFER & DATA DENSITY VS ALGORITHM LEAP -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Data Density (USHCN + NWS COOP) vs. 2026 Algorithm Leap</h3>
+            <p class="card-sub">Does adding ~500 raw NWS COOP stations to 2012 OK/IDW beat 2026 terrain-aware ML trained on USHCN alone?</p>
+          </div>
+          <span class="viz-tag">3-NETWORK ABLATION</span>
+        </div>
+        <div class="viz-box" id="density-vs-algo-viz"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Cross-Network Transfer: USHCN → NWS COOP vs. USHCN → USCRN</h3>
+            <p class="card-sub">Homogenized-to-raw COOP transfer error vs. independent USCRN holdout transfer across methods.</p>
+          </div>
+          <span class="viz-tag">HOMOGENIZED → RAW</span>
+        </div>
+        <div class="viz-box" id="cross-network-viz"></div>
+      </div>
+    </section>
+
+    <!-- HONEST SURPRISES CALLOUT CARDS -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>Honest Empirical Surprises (Auto-Extracted from Benchmark Logs)</h3>
+          <p class="card-sub">What broke expectations when tested under strict out-of-fold spatial holdouts, non-stationarity baselines, and physical USCRN soil sensors.</p>
+        </div>
+        <span class="viz-tag">ZERO CHERRY-PICKING</span>
+      </div>
+      <div class="surprise-grid" id="surprises-grid">
+        <div class="surprise-card"><div class="surprise-kicker">Loading</div><h4>Awaiting benchmark payload…</h4><p>Run Stages 03–04 to hydrate surprises.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="atlas-footer">
+    <span>DroughtInterpLab · 2012 TAMU Thesis Revisited · NOAA USHCN v2.5 (1926–2025) + USCRN (2005–2026)</span>
+    <span class="mono" id="footer-status">Loading data…</span>
+  </footer>
+
+  <div id="d3-tooltip" class="d3-tooltip" hidden></div>
+
+  <script src="vendor/d3.v7.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

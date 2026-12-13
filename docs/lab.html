@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Station Inspector &amp; Hydrology Portfolio Bridge — DroughtInterpLab</title>
+  <meta name="description" content="Deep-linkable CONUS station inspector comparing observed drought indices against 13 spatial interpolation methods, 90% conformal intervals, adaptive meta-learner weights, and hydrology portfolio bridges.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-block">
+        <div class="brand-kicker">INTERACTIVE STATION DIAGNOSTICS · 13 METHODS · 90% CONFORMAL INTERVALS</div>
+        <h1>Station Inspector &amp; Hydrology Portfolio Bridge</h1>
+        <p class="brand-sub">Inspect individual USHCN stations across 4 canonical drought snapshots, compare all 13 models with 90% conformal whiskers, and explore direct methodology transfers to India &amp; Canada hydrology projects.</p>
+      </div>
+      <div class="masthead-stats">
+        <div class="stat-pill"><span class="stat-label">Station</span><span class="stat-val" id="lab-mh-station">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Snapshot</span><span class="stat-val" id="lab-mh-snap">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Observed</span><span class="stat-val" id="lab-mh-obs">—</span></div>
+        <div class="stat-pill"><span class="stat-label">Adaptive Pred</span><span class="stat-val" id="lab-mh-pred">—</span></div>
+      </div>
+    </div>
+    <nav class="chapter-nav" aria-label="DroughtInterpLab Views">
+      <div class="nav-links">
+        <a class="nav-tab" href="./"><span class="tab-num">01</span>CONUS Observatory</a>
+        <a class="nav-tab active" href="lab.html"><span class="tab-num">02</span>Station Inspector &amp; Portfolio</a>
+        <a class="nav-tab" href="paper.html"><span class="tab-num">03</span>Research Monograph</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn small ghost-light" id="btn-copy-link">Copy Station Link</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="atlas-main">
+    <div id="lab-alert" class="alert-banner" role="alert" hidden></div>
+
+    <div class="subtab-bar" role="tablist" aria-label="Lab Mode">
+      <button class="subtab-btn active" data-tab="inspector" id="tab-btn-inspector">1. Station Conformal &amp; Weight Inspector</button>
+      <button class="subtab-btn" data-tab="portfolio" id="tab-btn-portfolio">2. Hydrology Portfolio Bridge (India &amp; Canada)</button>
+    </div>
+
+    <!-- TAB 1: STATION INSPECTOR -->
+    <section id="panel-inspector">
+      <div class="grid-lab">
+        <!-- LEFT CONTROL SIDEBAR -->
+        <aside class="card">
+          <div class="card-head">
+            <div>
+              <h3>Station &amp; Event Selector</h3>
+              <p class="card-sub">Bookmarkable via URL query parameters.</p>
+            </div>
+            <span class="viz-tag" id="lab-station-id-tag">—</span>
+          </div>
+
+          <div class="ctrl-group" style="margin-bottom:10px;">
+            <label for="lab-snapshot">Canonical Drought Snapshot</label>
+            <select id="lab-snapshot"></select>
+          </div>
+
+          <div class="ctrl-group" style="margin-bottom:10px;">
+            <label for="lab-index">Drought Index</label>
+            <select id="lab-index"></select>
+          </div>
+
+          <div class="ctrl-group" style="margin-bottom:6px;">
+            <label for="lab-search">Search CONUS Stations</label>
+            <input type="search" id="lab-search" placeholder="Name, state (TX, CO, WA…), or ID…">
+            <select id="lab-station-select" aria-label="Select Station" style="margin-top:4px;"></select>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;color:var(--ink-muted);letter-spacing:0.05em;">Quick-Jump Benchmark Stations</div>
+            <div class="quick-jumps" id="quick-jumps">
+              <button class="jump-pill" data-station="USH00411048">College Station, TX (Brenham)</button>
+              <button class="jump-pill" data-station="USH00050848">Denver, CO (Boulder)</button>
+              <button class="jump-pill" data-station="USH00457458">Seattle, WA</button>
+              <button class="jump-pill" data-station="USH00134063">Des Moines, IA (Indianola)</button>
+              <button class="jump-pill" data-station="USH00021514">Phoenix, AZ (Chandler Hts)</button>
+            </div>
+          </div>
+
+          <div class="dossier-section">
+            <div class="dossier-section-title">
+              <span>Station Terrain &amp; Regime Covariates</span>
+              <span class="mono" id="lab-region-pill">—</span>
+            </div>
+            <div class="dossier-metrics">
+              <div class="mini-stat"><div class="ms-l">Coords</div><div class="ms-v" id="lab-coords">—</div><div class="ms-s" id="lab-state">—</div></div>
+              <div class="mini-stat"><div class="ms-l">Elevation</div><div class="ms-v" id="lab-elev">—</div><div class="ms-s" id="lab-relief">—</div></div>
+              <div class="mini-stat"><div class="ms-l">Coast Dist</div><div class="ms-v" id="lab-coast">—</div><div class="ms-s" id="lab-aridity">—</div></div>
+              <div class="mini-stat"><div class="ms-l">Nearest Neighbor</div><div class="ms-v" id="lab-nn">—</div><div class="ms-s" id="lab-cv-fold">—</div></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT CHARTS COLUMN -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <section class="kpi-strip" style="margin-bottom:0;">
+            <div class="kpi-box accent-indigo">
+              <div class="kpi-label">Observed Index</div>
+              <div class="kpi-value" id="lab-kpi-obs">—</div>
+              <div class="ms-s" id="lab-kpi-obs-sub">Station ground truth</div>
+            </div>
+            <div class="kpi-box accent-teal">
+              <div class="kpi-label">Adaptive Meta-Learner</div>
+              <div class="kpi-value" id="lab-kpi-adapt">—</div>
+              <div class="kpi-note" id="lab-kpi-adapt-err">—</div>
+            </div>
+            <div class="kpi-box accent-ochre">
+              <div class="kpi-label">90% Conformal Interval</div>
+              <div class="kpi-value" id="lab-kpi-ci">—</div>
+              <div class="kpi-note" id="lab-kpi-ci-status">—</div>
+            </div>
+            <div class="kpi-box accent-terracotta">
+              <div class="kpi-label">2012 IDW / OK Baseline</div>
+              <div class="kpi-value" id="lab-kpi-idw">—</div>
+              <div class="kpi-note" id="lab-kpi-ok">—</div>
+            </div>
+          </section>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Observed vs. All 13 Interpolation Methods &amp; 90% Conformal Whisker</h3>
+                <p class="card-sub" id="lab-whisker-sub">Vertical reference line marks true station observation; shaded band shows locally-weighted 90% conformal prediction interval.</p>
+              </div>
+              <span class="viz-tag">13 METHODS + UQ</span>
+            </div>
+            <div class="viz-box" id="lab-methods-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Adaptive Meta-Learner Local Regime Weights</h3>
+                <p class="card-sub">Convex mixture weights assigned across {OK, RK-Elev, GP-ARD, LGBM-RK, DeepKriging} conditioned on local terrain, sparsity, aridity, and season.</p>
+              </div>
+              <span class="viz-tag">LOCAL MIXTURE</span>
+            </div>
+            <div class="stacked-bar" id="lab-weights-bar" style="height:26px;"></div>
+            <div class="stacked-legend" id="lab-weights-legend" style="margin-top:10px;"></div>
+            <div class="viz-box" id="lab-weights-detail" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HYDROLOGY PORTFOLIO BRIDGE -->
+    <section id="panel-portfolio" hidden>
+      <section class="story-lead">
+        <div>
+          <div class="story-kicker">Chapter 02B · Operational Water Portfolio Transfer</div>
+          <h2>From 100-year CONUS drought benchmarks to India &amp; BC water systems.</h2>
+          <p>
+            Every methodological finding in DroughtInterpLab—Jensen tail attenuation (C2I vs. I2C), PRISM/RK elevation-facet correction, Spatial-Block vs. Random CV discipline, thinning error curves, and conformal intervals—maps directly onto five sister projects across our workspace.
+          </p>
+        </div>
+        <aside class="story-callout">
+          <strong>Reconciliation with Live Benchmarks</strong>
+          Thinning network markers and terrain error profiles below are populated directly from <code>ablations_summary.json</code> and <code>web_payload.json</code>.
+        </aside>
+      </section>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Portfolio Network Density Comparison</h3>
+            <p class="card-sub">Where Maharashtra MahaRain, IMD 0.25°, BC Hydrometric, and USHCN sit on the empirical station-density RMSE curve.</p>
+          </div>
+          <span class="viz-tag">CROSS-PORTFOLIO DENSITY</span>
+        </div>
+        <div class="viz-box" id="portfolio-density-chart"></div>
+      </div>
+
+      <div class="grid-2" id="portfolio-cards">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>IndiaEarthAtlas · P2_circle_drought</h3>
+              <p class="card-sub">Maharashtra Revenue-Circle Drought Monitor (MahaRain vs IMD 0.25°)</p>
+            </div>
+            <span class="pill pill-terracotta">C2I vs I2C + Ghats</span>
+          </div>
+          <p><strong>Lesson 1 — Compute SPI at circle gauges first (I2C):</strong> Gridding daily rainfall onto 0.25° cells before computing SPI-1/SPI-3 attenuates extreme D2+ dry tails via Jensen's inequality on the nonlinear Gamma CDF.</p>
+          <p><strong>Lesson 2 — Orographic facet kriging:</strong> Across the Sahyadri escarpment (Pune, Satara, Kolhapur), isotropic interpolation smears windward rain into leeward rain-shadow circles; <code>prism_local</code> &amp; <code>lgbm_rk</code> resolve elevation-aspect discontinuities.</p>
+          <p><strong>Lesson 3 — Conformal declaration bounds:</strong> Wrapping interpolated circle SPI in locally-weighted 90% conformal intervals distinguishes genuine trigger breaches from gauge-outage uncertainty.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>TeraIndia · IndiaMonsoonWater</h3>
+              <p class="card-sub">641-District Monsoon Whiplash &amp; Decentralized Storage Atlas</p>
+            </div>
+            <span class="pill pill-teal">Non-Stationarity + EDDI</span>
+          </div>
+          <p><strong>Lesson 1 — 30/50/100-yr Baseline Sensitivity:</strong> Shifting reference climatologies (1991–2020 vs 1951–1980) changes apparent SPEI-3 extreme drought frequency due to warming PET trends; reporting baseline sensitivity avoids silent trend conflation.</p>
+          <p><strong>Lesson 2 — EDDI-3 Flash-Drought Layer:</strong> Our vectorized Hargreaves-PET <code>EDDI-3</code> (Hobbins et al. 2016) plugs directly into 641-district IMD 1.0° temperature grids without requiring wind or humidity.</p>
+          <p><strong>Lesson 3 — Mineral Editorial Monograph Sync:</strong> Extends zero-hand-typed <code>paper_tables.json</code> provenance to full station-level conformal diagnostics.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>IndiaWaterSim</h3>
+              <p class="card-sub">All-India Sub-Basin Daily HBV Hydrological Simulator</p>
+            </div>
+            <span class="pill pill-ochre">Himalayan Lapse &amp; Soil</span>
+          </div>
+          <p><strong>Lesson 1 — Beyond Linear Lapse Rates:</strong> In high-relief terrain (&gt;400 m relief), simple 1.0° IMD temperature lapse adjustments miss cold-air pooling and coastal/aspect structure captured by <code>rk_elev</code> and <code>lgbm_rk</code>.</p>
+          <p><strong>Lesson 2 — Transboundary Ungauged Error Bounds:</strong> Upstream Nepal/Tibet/Bhutan sub-basins operate in the 10% sparse-gauge regime (~200 km spacing); Spatial-Block CV bounds realistic extrapolation error where Random CV is artificially optimistic.</p>
+          <p><strong>Lesson 3 — Soil-Moisture Validation Blueprint:</strong> USHCN→USCRN 5/20/50 cm validation matrices mirror future validation of <code>core.js</code> soil states against SMAP/MOSDAC.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>TeraCanada · BC Water Subprojects 01 / 03 / 06 / 07</h3>
+              <p class="card-sub">Low-Flow Licensing, Hydrometric Memory &amp; Dry Dams</p>
+            </div>
+            <span class="pill pill-indigo">Alpine &amp; Regime Mix</span>
+          </div>
+          <p><strong>Lesson 1 — Valley-to-Ridge Extrapolation:</strong> BC's ~450 hydrometric stations (~45–50 km nominal spacing, valley-biased) sit in DroughtInterpLab's 25–50% thinning band and &gt;400 m relief tier where <code>prism_local</code> and <code>lgbm_rk</code> excel.</p>
+          <p><strong>Lesson 2 — Spatial-Block 7Q10 Validation:</strong> Regionalizing August low flows (<code>03_licensed_low_flow</code>) requires spatial-block holdouts to prevent leaking valley-neighbor correlation into ungauged alpine watersheds.</p>
+          <p><strong>Lesson 3 — Seasonal Regime Switching:</strong> <code>adaptive_meta</code> shows how conditioning on <code>season_sin/cos</code>, <code>coast_dist_km</code>, and <code>relief_150km_m</code> bridges coastal atmospheric rivers (<code>01</code>) and interior summer snow droughts (<code>07</code>).</p>
+        </article>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>hydrogis-solve · Automated Benchmark &amp; Open-Math Bridge</h3>
+            <p class="card-sub">Turning DroughtInterpLab's anti-leakage contract and Jensen bias bound into automated sandbox benchmarks.</p>
+          </div>
+          <span class="pill pill-sage">Anti-Leakage Contract</span>
+        </div>
+        <p style="margin:0;">
+          DroughtInterpLab's LOO-safe spatial-lag training harness, Spatial-Block vs. Random CV split, and out-of-fold conformal calibration translate cleanly into a standalone <code>hydrogis-solve</code> benchmark (<code>benchmarks/spatial_drought_cv/run.py</code>) plus an analytical Jensen tail-attenuation problem bounding D2+ bias in C2I vs. I2C drought workflows.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="atlas-footer">
+    <span>DroughtInterpLab · Station Inspector &amp; Portfolio Bridge</span>
+    <span class="mono" id="lab-footer-status">Loading snapshots…</span>
+  </footer>
+
+  <div id="d3-tooltip" class="d3-tooltip" hidden></div>
+
+  <script src="vendor/d3.v7.min.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>
